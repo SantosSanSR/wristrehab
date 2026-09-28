@@ -73,16 +73,6 @@ export function Gauge({ value, target, min, center, max, tolerance, active, labe
     <div className="mx-auto w-full max-w-[340px]">
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full">
-          {/* Breathing halo while the session runs */}
-          <circle
-            cx={cx}
-            cy={cy - 52}
-            r={96}
-            fill="var(--color-primary)"
-            opacity={0.06}
-            className={active ? "animate-halo" : ""}
-          />
-
           {/* Ticks along the semicircle */}
           {Array.from({ length: ticks + 1 }).map((_, i) => {
             const a = START + (SWEEP / ticks) * i;

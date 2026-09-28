@@ -122,7 +122,15 @@ export function Gauge({ value, target, min, max, tolerance, active, label }: Gau
           <span className="text-muted-foreground">
             Obj. <span className="font-semibold text-foreground">{target.toFixed(1)}°</span>
           </span>
-          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold bg-${tone}/12 text-${tone}`}>
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+              tone === "success"
+                ? "bg-success/12 text-success"
+                : tone === "warning"
+                  ? "bg-warning/15 text-warning"
+                  : "bg-danger/12 text-danger"
+            }`}
+          >
             ±{err.toFixed(1)}°
           </span>
         </div>

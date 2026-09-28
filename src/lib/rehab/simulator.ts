@@ -101,7 +101,7 @@ export class RehabSimulator {
 
   status(): RehabStatus {
     const now = Date.now();
-    const dt = Math.min((now - this.lastTick) / 1000, 0.5);
+    const dt = Math.max(0, (now - this.lastTick) / 1000);
     this.lastTick = now;
 
     const servo = this.activeServo();
@@ -142,16 +142,40 @@ export class RehabSimulator {
 
     const target = this.target();
     const actual = this.actual[servo];
-    const totalSteps = this.config.repetitions * this.sequence().length * 2;
-    const doneSteps =
-      (this.cycle - 1) * this.sequence().length * 2 +
-      this.seqIndex * 2 +
-      (this.phase === "toward_min" ? 1 : 0);
-    const progress = this.state === "finished" ? 1 : Math.min(doneSteps / totalSteps, 1);
-    const remaining =
-      this.state === "running" && progress > 0.01
-        ? (this.elapsed / progress) * (1 - progress)
+    // Count actual angular travel, including partial legs. The first outward leg
+    // starts at neutral rather than minimum, and neutral may be asymmetric.
+    const sequence = this.sequence();
+    const span = (key: ServoKey) => {
+      const r = this.range(key);
+      return r.max - r.min;
+    };
+    const firstCycleDistance = sequence.reduce((sum, key) => {
+      const r = this.range(key);
+      return sum + (r.max - SERVO_RANGE[key].center) + span(key);
+    }, 0);
+    const fullCycleDistance = sequence.reduce((sum, key) => sum + 2 * span(key), 0);
+    const totalDistance = firstCycleDistance + (this.config.repetitions - 1) * fullCycleDistance;
+    const priorCycles = this.cycle > 1
+      ? firstCycleDistance + (this.cycle - 2) * fullCycleDistance
+      : 0;
+    const priorServos = sequence.slice(0, this.seqIndex).reduce((sum, key) => {
+      const r = this.range(key);
+      return sum + (this.cycle === 1 ? r.max - SERVO_RANGE[key].center : span(key)) + span(key);
+    }, 0);
+    const r = this.range(servo);
+    const outwardDistance = r.max - (this.cycle === 1 ? SERVO_RANGE[servo].center : r.min);
+    const currentDistance = this.phase === "toward_max"
+      ? Math.max(0, Math.min(outwardDistance, actual - (this.cycle === 1 ? SERVO_RANGE[servo].center : r.min)))
+      : this.phase === "toward_min"
+        ? outwardDistance + Math.max(0, Math.min(span(servo), r.max - actual))
         : 0;
+    const progress = this.state === "finished" ? 1 :
+      this.state === "running" || this.state === "paused"
+        ? Math.max(0, Math.min((priorCycles + priorServos + currentDistance) / totalDistance, 1))
+        : 0;
+    const remaining = this.state === "running" || this.state === "paused"
+      ? Math.max(0, (totalDistance * (1 - progress) / SPEED_DEG_PER_SEC[this.config.speed]) * 1000)
+      : 0;
 
     const servos = (Object.keys(SERVO_IDS) as ServoKey[]).reduce(
       (acc, key) => {

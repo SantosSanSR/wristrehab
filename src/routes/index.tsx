@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Activity,
@@ -54,8 +54,8 @@ export const Route = createFileRoute("/")({
 });
 
 function fmtTime(ms: number) {
-  if (!ms || ms < 0) return "—";
-  const s = Math.round(ms / 1000);
+  if (!Number.isFinite(ms) || ms < 0) return "—";
+  const s = Math.floor(ms / 1000);
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
@@ -74,10 +74,18 @@ function Dashboard() {
     command,
   } = useRehab();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [finishFlash, setFinishFlash] = useState(0);
 
   const online = connection === "online";
   const state = status?.state ?? "idle";
   const running = state === "running";
+  const previousState = useRef<string | null>(null);
+  useEffect(() => {
+    if (state === "finished" && previousState.current && previousState.current !== "finished") {
+      setFinishFlash((count) => count + 1);
+    }
+    previousState.current = state;
+  }, [state]);
   const activeServo = status?.activeServo ?? "pronosup";
   const range = SERVO_RANGE[activeServo];
   const err = status?.errorDeg ?? 0;
@@ -96,6 +104,9 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      {finishFlash > 0 && (
+        <div key={finishFlash} aria-hidden="true" className="animate-therapy-finish pointer-events-none fixed inset-0 z-50" />
+      )}
       <header className="sticky top-0 z-30 border-b border-border bg-card/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
@@ -147,14 +158,15 @@ function Dashboard() {
 
       <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-[1.35fr_1fr] lg:py-6">
         {/* Monitoreo principal */}
-        <Panel className="animate-sweep-in relative overflow-hidden lg:row-span-1">
+        <Panel className="animate-sweep-in relative isolate overflow-hidden lg:row-span-1">
           {running && (
             <div
-              aria-hidden
-              className="animate-edge-breathe pointer-events-none absolute inset-0 rounded-2xl"
+              aria-hidden="true"
+              data-therapy-breath="active"
+              className="therapy-breath-edges pointer-events-none absolute inset-0 z-0 rounded-2xl"
             />
           )}
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-2">
             <Badge tone={stateTone} pulse={running}>
               {STATE_LABEL[state]}
             </Badge>
@@ -163,7 +175,7 @@ function Dashboard() {
             </span>
           </div>
 
-          <Gauge
+          <div className="relative z-10"><Gauge
             value={status?.actualDeg ?? range.center}
             target={status?.targetDeg ?? range.center}
             min={range.min}
@@ -171,9 +183,9 @@ function Dashboard() {
             max={range.max}
             tolerance={tol}
             active={running}
-          />
+          /></div>
 
-          <div className="mt-4">
+          <div className="relative z-10 mt-4">
             <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-muted-foreground">
               <span>
                 Repetición{" "}
@@ -194,7 +206,7 @@ function Dashboard() {
           </div>
 
           {state === "finished" && (
-            <div className="mt-4 flex items-center gap-3 rounded-xl border border-success/30 bg-success/8 px-4 py-3 animate-fade-in">
+            <div className="relative z-10 mt-4 flex items-center gap-3 rounded-xl border border-success/30 bg-success/8 px-4 py-3 animate-fade-in">
               <CheckCircle2 className="h-5 w-5 text-success" />
               <div className="text-sm">
                 <div className="font-semibold text-foreground">Sesión completada</div>
@@ -206,7 +218,7 @@ function Dashboard() {
           )}
 
           {status?.emergencyStop && (
-            <div className="mt-4 flex items-center gap-3 rounded-xl border border-danger/30 bg-danger/8 px-4 py-3">
+            <div className="relative z-10 mt-4 flex items-center gap-3 rounded-xl border border-danger/30 bg-danger/8 px-4 py-3">
               <TriangleAlert className="h-5 w-5 text-danger" />
               <div className="text-sm font-semibold text-foreground">
                 Paro de emergencia activo — regresa a posición neutra para continuar.
@@ -258,8 +270,8 @@ function Dashboard() {
             <Stat label="Brazo" value={(status?.arm ?? config.arm) === "left" ? "Izquierdo" : "Derecho"} />
             <Stat label="Terapia" value={THERAPY_LABEL[status?.therapy ?? config.therapy]} />
             <Stat label="Repeticiones" value={`${status?.cycleCurrent ?? 0} / ${status?.cycleTotal ?? config.repetitions}`} />
-            <Stat label="Transcurrido" value={fmtTime(status?.elapsedMs ?? 0)} />
-            <Stat label="Restante estimado" value={fmtTime(status?.estimatedRemainingMs ?? 0)} />
+            <Stat label="Transcurrido" value={status ? fmtTime(status.elapsedMs) : "—"} />
+            <Stat label="Restante estimado" value={status && (running || state === "paused") ? fmtTime(Math.ceil(status.estimatedRemainingMs / 1000) * 1000) : "—"} />
           </div>
         </Panel>
 

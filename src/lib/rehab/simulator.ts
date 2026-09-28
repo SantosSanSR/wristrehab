@@ -30,6 +30,7 @@ export class RehabSimulator {
     aduccion: SERVO_RANGE.aduccion.center,
     flexext: SERVO_RANGE.flexext.center,
   };
+  private startPosition: Record<ServoKey, number> = { ...this.actual };
 
   private sequence(): ServoKey[] {
     if (this.config.therapy === "integral") return ["pronosup", "aduccion", "flexext"];
@@ -38,7 +39,7 @@ export class RehabSimulator {
 
   private activeServo(): ServoKey {
     const seq = this.sequence();
-    return seq[this.seqIndex % seq.length]!;
+    return seq[this.seqIndex % seq.length] ?? "pronosup";
   }
 
   private range(servo: ServoKey) {
@@ -75,6 +76,7 @@ export class RehabSimulator {
       this.elapsed = 0;
       this.seqIndex = 0;
       this.phase = "toward_max";
+      this.startPosition = { ...this.actual };
     }
     this.emergency = false;
     this.lastTick = Date.now();
@@ -101,7 +103,7 @@ export class RehabSimulator {
 
   status(): RehabStatus {
     const now = Date.now();
-    const dt = Math.min((now - this.lastTick) / 1000, 0.5);
+    const dt = Math.max(0, (now - this.lastTick) / 1000);
     this.lastTick = now;
 
     const servo = this.activeServo();
@@ -142,16 +144,41 @@ export class RehabSimulator {
 
     const target = this.target();
     const actual = this.actual[servo];
-    const totalSteps = this.config.repetitions * this.sequence().length * 2;
-    const doneSteps =
-      (this.cycle - 1) * this.sequence().length * 2 +
-      this.seqIndex * 2 +
-      (this.phase === "toward_min" ? 1 : 0);
-    const progress = this.state === "finished" ? 1 : Math.min(doneSteps / totalSteps, 1);
-    const remaining =
-      this.state === "running" && progress > 0.01
-        ? (this.elapsed / progress) * (1 - progress)
+    // Count angular travel from the actual starting position, including restarts
+    // from a previous session's endpoint and asymmetric neutral positions.
+    const sequence = this.sequence();
+    const span = (key: ServoKey) => {
+      const r = this.range(key);
+      return r.max - r.min;
+    };
+    const firstCycleDistance = sequence.reduce((sum, key) => {
+      const r = this.range(key);
+      return sum + Math.abs(r.max - this.startPosition[key]) + span(key);
+    }, 0);
+    const fullCycleDistance = sequence.reduce((sum, key) => sum + 2 * span(key), 0);
+    const totalDistance = firstCycleDistance + (this.config.repetitions - 1) * fullCycleDistance;
+    const priorCycles = this.cycle > 1
+      ? firstCycleDistance + (this.cycle - 2) * fullCycleDistance
+      : 0;
+    const priorServos = sequence.slice(0, this.seqIndex).reduce((sum, key) => {
+      const r = this.range(key);
+      return sum + (this.cycle === 1 ? Math.abs(r.max - this.startPosition[key]) : span(key)) + span(key);
+    }, 0);
+    const r = this.range(servo);
+    const outwardStart = this.cycle === 1 ? this.startPosition[servo] : r.min;
+    const outwardDistance = Math.abs(r.max - outwardStart);
+    const currentDistance = this.phase === "toward_max"
+      ? Math.max(0, Math.min(outwardDistance, outwardDistance - Math.abs(r.max - actual)))
+      : this.phase === "toward_min"
+        ? outwardDistance + Math.max(0, Math.min(span(servo), r.max - actual))
         : 0;
+    const progress = this.state === "finished" ? 1 :
+      this.state === "running" || this.state === "paused"
+        ? Math.max(0, Math.min((priorCycles + priorServos + currentDistance) / totalDistance, 1))
+        : 0;
+    const remaining = this.state === "running" || this.state === "paused"
+      ? Math.max(0, (totalDistance * (1 - progress) / SPEED_DEG_PER_SEC[this.config.speed]) * 1000)
+      : 0;
 
     const servos = (Object.keys(SERVO_IDS) as ServoKey[]).reduce(
       (acc, key) => {

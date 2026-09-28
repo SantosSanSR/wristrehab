@@ -4,6 +4,7 @@ interface GaugeProps {
   value: number;
   target: number;
   min: number;
+  center: number;
   max: number;
   tolerance: number;
   active?: boolean;
@@ -29,7 +30,7 @@ function arc(cx: number, cy: number, r: number, from: number, to: number) {
   return `M ${a.x} ${a.y} A ${r} ${r} 0 ${large} 1 ${b.x} ${b.y}`;
 }
 
-export function Gauge({ value, target, min, max, tolerance, active, label }: GaugeProps) {
+export function Gauge({ value, target, min, center, max, tolerance, active, label }: GaugeProps) {
   const W = 300;
   const H = 196;
   const cx = W / 2;
@@ -48,8 +49,9 @@ export function Gauge({ value, target, min, max, tolerance, active, label }: Gau
   const tOut = polar(cx, cy, r + 14, tgt);
   const startPt = polar(cx, cy, r, START);
   const endPt = polar(cx, cy, r, START + SWEEP);
-  const neutralPtA = polar(cx, cy, r - 14, START + SWEEP / 2);
-  const neutralPtB = polar(cx, cy, r - 24, START + SWEEP / 2);
+  const centerAngle = toAngle(center);
+  const neutralPtA = polar(cx, cy, r - 14, centerAngle);
+  const neutralPtB = polar(cx, cy, r - 27, centerAngle);
 
   const ticks = 18;
 
@@ -101,7 +103,7 @@ export function Gauge({ value, target, min, max, tolerance, active, label }: Gau
             );
           })}
 
-          {/* Neutral (start of cycle) marker at the top */}
+          {/* Actual neutral position, which need not be the range midpoint */}
           <line
             x1={neutralPtA.x}
             y1={neutralPtA.y}
@@ -216,9 +218,9 @@ export function Gauge({ value, target, min, max, tolerance, active, label }: Gau
           </div>
         </div>
         <div className="px-2 py-2">
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Rango</div>
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Centro</div>
           <div className="font-display text-base font-semibold tabular-nums">
-            {min}° / {max}°
+            {center}°
           </div>
         </div>
       </div>

@@ -62,7 +62,9 @@ export function Gauge({ value, target, min, max, tolerance, active, label }: Gau
     prev.current = { pct, min, max };
     // Skip when the range itself changed (servo switch, therapy change…)
     if (p === null || p.min !== min || p.max !== max) return;
-    if (p.pct > 0.18 && pct < 0.05) setPulse((k) => k + 1);
+    // Poll steps can cover ~10% of the range, so compare against 5% itself,
+    // not a high-water mark: fires exactly once on each dip below 5%.
+    if (p.pct >= 0.05 && pct < 0.05) setPulse((k) => k + 1);
   }, [value, min, max, span, clamp]);
 
   return (

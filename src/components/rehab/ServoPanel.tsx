@@ -65,7 +65,7 @@ export function ServoPanel({ status }: { status: RehabStatus | null }) {
             </div>
             <div className="mt-3 flex items-center gap-3">
               <MiniGauge
-                value={servo?.actualDeg ?? range.min}
+                 value={servo?.actualDeg ?? range.center}
                  target={servo?.targetDeg ?? range.center}
                 min={range.min}
                  center={range.center}

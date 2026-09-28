@@ -147,7 +147,13 @@ function Dashboard() {
 
       <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-[1.35fr_1fr] lg:py-6">
         {/* Monitoreo principal */}
-        <Panel className="animate-sweep-in lg:row-span-1">
+        <Panel className="animate-sweep-in relative overflow-hidden lg:row-span-1">
+          {running && (
+            <div
+              aria-hidden
+              className="animate-edge-breathe pointer-events-none absolute inset-0 rounded-2xl"
+            />
+          )}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <Badge tone={stateTone} pulse={running}>
               {STATE_LABEL[state]}

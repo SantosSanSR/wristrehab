@@ -136,7 +136,7 @@ export class RehabSimulator {
   }
 
   home() {
-    this.homingServo = this.currentSegment()?.servo ?? this.sequence()[0];
+    this.homingServo = this.currentSegment()?.servo ?? this.sequence()[0] ?? "aduccion";
     this.state = "idle";
     this.emergency = false;
     this.phase = "homing";

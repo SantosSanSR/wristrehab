@@ -79,7 +79,7 @@ export function Stat({
       <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
         {label}
       </div>
-      <div className={`mt-0.5 font-display text-lg font-semibold tabular-nums ${tones[tone]}`}>
+      <div className={`mt-0.5 min-w-0 truncate font-display text-base font-semibold tabular-nums sm:text-lg ${tones[tone]}`}>
         {value}
       </div>
       {hint && <div className="text-[11px] text-muted-foreground">{hint}</div>}
@@ -105,7 +105,7 @@ export function ActionButton({
       "bg-primary text-primary-foreground hover:bg-primary/90 shadow-action active:scale-[0.98]",
     secondary:
       "bg-surface text-foreground border border-border hover:bg-muted active:scale-[0.98]",
-    danger: "bg-danger text-danger-foreground hover:bg-danger/90 shadow-action active:scale-[0.98]",
+    danger: "border border-danger/70 bg-danger/10 text-danger hover:bg-danger/20 active:scale-[0.98]",
     ghost: "text-muted-foreground hover:text-foreground hover:bg-muted",
   } as const;
   return (

@@ -1,4 +1,5 @@
-- [ ] Hacer visible la respiración desde los bordes de la tarjeta de terapia.
-- [ ] Señal verde de toda la interfaz al terminar la sesión.
-- [ ] Corregir progreso y tiempo restante de la simulación; contrastar tiempos reales cuando llegue el código de Arduino.
-- [ ] Verificar visualmente la sesión y la finalización en escritorio y móvil.
+- [x] Hacer visible la respiración desde los bordes de la tarjeta de terapia.
+- [x] Señal verde de toda la interfaz al terminar la sesión.
+- [x] Corregir progreso y tiempo restante de la simulación.
+- [x] Verificar visualmente la sesión y la finalización en escritorio y móvil.
+- [ ] Contrastar los tiempos reales cuando el usuario envíe el código de Arduino (pendiente de recibirlo).

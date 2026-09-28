@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep each servo's minimum, center, and maximum together in the shared range definition; flexion-extension has an asymmetric center, so midpoint calculations misrepresent its neutral position.
+- Estimate demo-session time from each servo's remaining angular travel and selected demo speed; the first leg starts at the configured center, while real-device timing remains authoritative from its status response.

@@ -158,7 +158,7 @@ function Dashboard() {
 
       <main className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-[1.35fr_1fr] lg:py-6">
         {/* Monitoreo principal */}
-        <Panel className="animate-sweep-in relative isolate overflow-hidden lg:row-span-1">
+        <Panel className="animate-sweep-in relative isolate overflow-hidden lg:col-span-2">
           {running && (
             <div
               aria-hidden="true"
@@ -175,15 +175,39 @@ function Dashboard() {
             </span>
           </div>
 
-          <div className="relative z-10"><Gauge
-            value={status?.actualDeg ?? range.center}
-            target={status?.targetDeg ?? range.center}
-            min={range.min}
-            center={range.center}
-            max={range.max}
-            tolerance={tol}
-            active={running}
-          /></div>
+          <div className="relative z-10 grid gap-3 md:grid-cols-3">
+            {(["aduccion", "pronosup", "flexext"] as const).map((key) => {
+              const r = SERVO_RANGE[key];
+              const isActive = key === activeServo;
+              const servo = status?.servos?.[key];
+              return (
+                <div
+                  key={key}
+                  className={`rounded-xl border p-3 transition-all duration-500 ${
+                    isActive
+                      ? "border-primary/50 bg-primary/5 opacity-100 shadow-sm"
+                      : "border-border opacity-45 grayscale"
+                  }`}
+                >
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-semibold text-foreground">{SERVO_LABEL[key]}</span>
+                    <span className={`shrink-0 text-[10px] font-semibold uppercase tracking-wider ${isActive ? "text-primary" : "text-muted-foreground"}`}>
+                      {isActive ? (running ? "Activo" : "Seleccionado") : "En espera"}
+                    </span>
+                  </div>
+                  <Gauge
+                    value={servo?.actualDeg ?? r.center}
+                    target={isActive ? (status?.targetDeg ?? r.center) : (servo?.targetDeg ?? r.center)}
+                    min={r.min}
+                    center={r.center}
+                    max={r.max}
+                    tolerance={tol}
+                    active={running && isActive}
+                  />
+                </div>
+              );
+            })}
+          </div>
 
           <div className="relative z-10 mt-4">
             <div className="mb-1.5 flex items-center justify-between text-xs font-medium text-muted-foreground">

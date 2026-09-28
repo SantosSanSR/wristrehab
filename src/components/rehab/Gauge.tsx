@@ -175,12 +175,12 @@ export function Gauge({ value, target, min, center, max, tolerance, active, labe
         </svg>
 
         {/* Center readout – kept within the inner area, no geometry crosses it */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-4 text-center">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[4%] flex flex-col items-center text-center">
           <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
             {label ?? "Ángulo real"}
           </span>
           <span
-            className={`mt-1 font-display text-5xl font-semibold leading-none tabular-nums text-foreground ${
+            className={`mt-0.5 font-display text-4xl sm:text-5xl font-semibold leading-none tabular-nums text-foreground ${
               active ? "animate-breathe" : ""
             }`}
           >
@@ -188,7 +188,7 @@ export function Gauge({ value, target, min, center, max, tolerance, active, labe
             <span className="text-2xl text-muted-foreground">°</span>
           </span>
           {pulse > 0 && (
-            <span key={`chip-${pulse}`} className="animate-cycle-chip mt-2 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+            <span key={`chip-${pulse}`} className="animate-cycle-chip absolute -top-7 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
               Ciclo completo
             </span>
           )}

@@ -58,11 +58,11 @@ export interface LogEvent {
   message: string;
 }
 
-/** Rango clínico (grados absolutos del servo) por articulación. */
-export const SERVO_RANGE: Record<ServoKey, { min: number; max: number }> = {
-  pronosup: { min: 90, max: 270 },
-  aduccion: { min: 140, max: 220 },
-  flexext: { min: 115, max: 245 },
+/** Límites y posición neutra (grados absolutos del servo) por articulación. */
+export const SERVO_RANGE: Record<ServoKey, { min: number; center: number; max: number }> = {
+  pronosup: { min: 120, center: 180, max: 240 },
+  aduccion: { min: 70, center: 90, max: 110 },
+  flexext: { min: 140, center: 190, max: 210 },
 };
 
 export const SERVO_LABEL: Record<ServoKey, string> = {

@@ -65,9 +65,10 @@ export function ServoPanel({ status }: { status: RehabStatus | null }) {
             </div>
             <div className="mt-3 flex items-center gap-3">
               <MiniGauge
-                value={servo?.actualDeg ?? range.min}
-                target={servo?.targetDeg ?? 180}
+                 value={servo?.actualDeg ?? range.center}
+                 target={servo?.targetDeg ?? range.center}
                 min={range.min}
+                 center={range.center}
                 max={range.max}
                 tone={tone as "success" | "warning" | "danger" | "muted"}
               />
@@ -80,6 +81,9 @@ export function ServoPanel({ status }: { status: RehabStatus | null }) {
                   <span className="font-semibold text-foreground">
                     {servo?.targetDeg?.toFixed(1) ?? "—"}°
                   </span>
+                </div>
+                <div className="text-muted-foreground">
+                  Centro {range.center}°
                 </div>
                 <div className="text-muted-foreground">
                   Rango {range.min}–{range.max}°

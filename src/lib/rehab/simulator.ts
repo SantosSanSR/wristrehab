@@ -25,7 +25,11 @@ export class RehabSimulator {
   private lastTick = Date.now();
   private phase: "idle" | "toward_max" | "toward_min" | "homing" | "done" = "idle";
   private seqIndex = 0;
-  private actual: Record<ServoKey, number> = { pronosup: 180, aduccion: 180, flexext: 180 };
+  private actual: Record<ServoKey, number> = {
+    pronosup: SERVO_RANGE.pronosup.center,
+    aduccion: SERVO_RANGE.aduccion.center,
+    flexext: SERVO_RANGE.flexext.center,
+  };
 
   private sequence(): ServoKey[] {
     if (this.config.therapy === "integral") return ["pronosup", "aduccion", "flexext"];
@@ -40,8 +44,10 @@ export class RehabSimulator {
   private range(servo: ServoKey) {
     const base = SERVO_RANGE[servo];
     if (!this.config.reducedRange) return base;
-    const mid = (base.min + base.max) / 2;
-    return { min: mid - (mid - base.min) * 0.6, max: mid + (base.max - mid) * 0.6 };
+    return {
+      min: base.center - (base.center - base.min) * 0.6,
+      max: base.center + (base.max - base.center) * 0.6,
+    };
   }
 
   private target(): number {
@@ -49,7 +55,7 @@ export class RehabSimulator {
     const r = this.range(servo);
     if (this.phase === "toward_max") return r.max;
     if (this.phase === "toward_min") return r.min;
-    return 180;
+    return SERVO_RANGE[servo].center;
   }
 
   setConfig(config: SessionConfig) {
@@ -129,7 +135,7 @@ export class RehabSimulator {
         }
       }
     } else if (this.phase === "homing") {
-      const diff = 180 - this.actual[servo];
+      const diff = SERVO_RANGE[servo].center - this.actual[servo];
       this.actual[servo] += Math.sign(diff) * Math.min(Math.abs(diff), step);
       if (Math.abs(diff) < 0.6) this.phase = "idle";
     }
@@ -151,7 +157,7 @@ export class RehabSimulator {
       (acc, key) => {
         acc[key] = {
           id: SERVO_IDS[key],
-          targetDeg: key === servo ? target : 180,
+          targetDeg: key === servo ? target : SERVO_RANGE[key].center,
           actualDeg: Number(this.actual[key].toFixed(1)),
           locked: key !== servo && this.state === "running",
           active: key === servo,

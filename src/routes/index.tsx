@@ -158,9 +158,10 @@ function Dashboard() {
           </div>
 
           <Gauge
-            value={status?.actualDeg ?? range.min}
-            target={status?.targetDeg ?? 180}
+            value={status?.actualDeg ?? range.center}
+            target={status?.targetDeg ?? range.center}
             min={range.min}
+            center={range.center}
             max={range.max}
             tolerance={tol}
             active={running}

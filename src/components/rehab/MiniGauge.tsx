@@ -2,17 +2,19 @@ interface MiniGaugeProps {
   value: number;
   target: number;
   min: number;
+  center: number;
   max: number;
   tone: "success" | "warning" | "danger" | "muted";
 }
 
-export function MiniGauge({ value, target, min, max, tone }: MiniGaugeProps) {
+export function MiniGauge({ value, target, min, center, max, tone }: MiniGaugeProps) {
   const size = 72;
   const c = size / 2;
   const r = 30;
   const span = Math.max(max - min, 1);
   const pct = (Math.min(Math.max(value, min), max) - min) / span;
   const tpct = (Math.min(Math.max(target, min), max) - min) / span;
+  const cpct = (center - min) / span;
   const circ = 2 * Math.PI * r * 0.75;
   const color =
     tone === "muted" ? "var(--color-muted-foreground)" : "var(--color-primary)";
@@ -40,6 +42,16 @@ export function MiniGauge({ value, target, min, max, tone }: MiniGaugeProps) {
           strokeLinecap="round"
           strokeDasharray={`${circ * pct} 999`}
           className="transition-all duration-200"
+        />
+        <circle
+          cx={c}
+          cy={c}
+          r={r}
+          fill="none"
+          stroke="var(--color-muted-foreground)"
+          strokeWidth="9"
+          strokeDasharray="2 999"
+          strokeDashoffset={-circ * cpct}
         />
         <circle
           cx={c}

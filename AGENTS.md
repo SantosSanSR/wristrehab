@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep each servo's minimum, center, and maximum together in the shared range definition; flexion-extension has an asymmetric center, so midpoint calculations misrepresent its neutral position.

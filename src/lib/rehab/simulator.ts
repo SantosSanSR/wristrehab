@@ -30,6 +30,7 @@ export class RehabSimulator {
     aduccion: SERVO_RANGE.aduccion.center,
     flexext: SERVO_RANGE.flexext.center,
   };
+  private startPosition: Record<ServoKey, number> = { ...this.actual };
 
   private sequence(): ServoKey[] {
     if (this.config.therapy === "integral") return ["pronosup", "aduccion", "flexext"];
@@ -38,7 +39,7 @@ export class RehabSimulator {
 
   private activeServo(): ServoKey {
     const seq = this.sequence();
-    return seq[this.seqIndex % seq.length]!;
+    return seq[this.seqIndex % seq.length] ?? "pronosup";
   }
 
   private range(servo: ServoKey) {
@@ -75,6 +76,7 @@ export class RehabSimulator {
       this.elapsed = 0;
       this.seqIndex = 0;
       this.phase = "toward_max";
+      this.startPosition = { ...this.actual };
     }
     this.emergency = false;
     this.lastTick = Date.now();
@@ -142,8 +144,8 @@ export class RehabSimulator {
 
     const target = this.target();
     const actual = this.actual[servo];
-    // Count actual angular travel, including partial legs. The first outward leg
-    // starts at neutral rather than minimum, and neutral may be asymmetric.
+    // Count angular travel from the actual starting position, including restarts
+    // from a previous session's endpoint and asymmetric neutral positions.
     const sequence = this.sequence();
     const span = (key: ServoKey) => {
       const r = this.range(key);
@@ -151,7 +153,7 @@ export class RehabSimulator {
     };
     const firstCycleDistance = sequence.reduce((sum, key) => {
       const r = this.range(key);
-      return sum + (r.max - SERVO_RANGE[key].center) + span(key);
+      return sum + Math.abs(r.max - this.startPosition[key]) + span(key);
     }, 0);
     const fullCycleDistance = sequence.reduce((sum, key) => sum + 2 * span(key), 0);
     const totalDistance = firstCycleDistance + (this.config.repetitions - 1) * fullCycleDistance;
@@ -160,12 +162,13 @@ export class RehabSimulator {
       : 0;
     const priorServos = sequence.slice(0, this.seqIndex).reduce((sum, key) => {
       const r = this.range(key);
-      return sum + (this.cycle === 1 ? r.max - SERVO_RANGE[key].center : span(key)) + span(key);
+      return sum + (this.cycle === 1 ? Math.abs(r.max - this.startPosition[key]) : span(key)) + span(key);
     }, 0);
     const r = this.range(servo);
-    const outwardDistance = r.max - (this.cycle === 1 ? SERVO_RANGE[servo].center : r.min);
+    const outwardStart = this.cycle === 1 ? this.startPosition[servo] : r.min;
+    const outwardDistance = Math.abs(r.max - outwardStart);
     const currentDistance = this.phase === "toward_max"
-      ? Math.max(0, Math.min(outwardDistance, actual - (this.cycle === 1 ? SERVO_RANGE[servo].center : r.min)))
+      ? Math.max(0, Math.min(outwardDistance, outwardDistance - Math.abs(r.max - actual)))
       : this.phase === "toward_min"
         ? outwardDistance + Math.max(0, Math.min(span(servo), r.max - actual))
         : 0;

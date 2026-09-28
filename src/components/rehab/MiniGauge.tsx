@@ -27,16 +27,6 @@ export function MiniGauge({ value, target, min, center, max, tone }: MiniGaugePr
           cy={c}
           r={r}
           fill="none"
-          stroke="var(--color-muted-foreground)"
-          strokeWidth="9"
-          strokeDasharray="2 999"
-          strokeDashoffset={-circ * cpct}
-        />
-        <circle
-          cx={c}
-          cy={c}
-          r={r}
-          fill="none"
           stroke="var(--color-track)"
           strokeWidth="5"
           strokeLinecap="round"
@@ -52,6 +42,16 @@ export function MiniGauge({ value, target, min, center, max, tone }: MiniGaugePr
           strokeLinecap="round"
           strokeDasharray={`${circ * pct} 999`}
           className="transition-all duration-200"
+        />
+        <circle
+          cx={c}
+          cy={c}
+          r={r}
+          fill="none"
+          stroke="var(--color-muted-foreground)"
+          strokeWidth="9"
+          strokeDasharray="2 999"
+          strokeDashoffset={-circ * cpct}
         />
         <circle
           cx={c}

@@ -15,7 +15,10 @@ const SWEEP = 180; // semicircle: min on the left, max on the right
 
 function polar(cx: number, cy: number, r: number, deg: number) {
   const rad = ((deg - 90) * Math.PI) / 180;
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  return {
+    x: Math.round((cx + r * Math.cos(rad)) * 1000) / 1000,
+    y: Math.round((cy + r * Math.sin(rad)) * 1000) / 1000,
+  };
 }
 
 function arc(cx: number, cy: number, r: number, from: number, to: number) {

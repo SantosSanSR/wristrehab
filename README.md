@@ -1,29 +1,49 @@
-# Welcome to your Lovable project
+# Rehabilitador de muñeca — panel de control
 
-This project was built with [Lovable](https://lovable.dev).
+App web (React + Vite + TypeScript) para controlar un rehabilitador de muñeca con Arduino UNO R4 WiFi y servos Dynamixel XM430 mediante su API REST local (HTTP/JSON con `fetch`). No requiere backend en la nube, ni cuentas, ni Lovable para ejecutarse.
 
-## Build with Lovable
+## Requisitos
+- Node.js 20 o superior y npm
+- La computadora/celular conectada a la misma red WiFi que el Arduino (p. ej. su punto de acceso `192.168.4.1`)
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
+## Instalación y uso
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone <url-del-repositorio>
+cd <carpeta>
+npm install
+npm run dev      # servidor de desarrollo
+npm run build    # build de producción
+npm run preview  # probar el build
 ```
 
-## Built with
+## Configurar la URL de la API del Arduino
+Tres opciones (de mayor a menor prioridad):
+1. En la app: botón **Conexión** → escribe la dirección y desactiva "Simulación".
+2. Variable de entorno: copia `.env.example` a `.env` y ajusta `VITE_API_BASE_URL=http://192.168.4.1`.
+3. Valor por defecto en `src/config.ts`.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+El modo simulación permite probar la interfaz sin el equipo.
+
+## Endpoints esperados
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/status` | Estado en tiempo real (consultado cada ~200 ms) |
+| GET/POST | `/api/config` | Leer / guardar `{ arm, therapy, repetitions, speed, toleranceDeg, reducedRange }` |
+| POST | `/api/start` | Iniciar terapia |
+| POST | `/api/pause` | Pausar |
+| POST | `/api/stop` | Detener |
+| POST | `/api/home` | Regresar a posición neutra |
+
+Ejemplo de respuesta de `/api/status`: ver el tipo `RehabStatus` en `src/lib/rehab/types.ts`.
+El Arduino debe permitir CORS (`Access-Control-Allow-Origin: *`) y responder a las peticiones `OPTIONS`.
+
+## Estructura
+- `src/config.ts` — URL base de la API
+- `src/lib/rehab/api.ts` — servicio API (`getStatus`, `postConfig`, `startTherapy`, `pauseTherapy`, `stopTherapy`, `goHome`)
+- `src/lib/rehab/types.ts` — tipos y rangos de cada servo
+- `src/lib/rehab/useRehab.ts` — estado y conexión (hook)
+- `src/lib/rehab/simulator.ts` — simulador del equipo
+- `src/components/rehab/` — componentes de interfaz
+- `src/routes/` — páginas
+
+Nota: la compilación usa Vite con TanStack Start; la salida de producción se genera en `.output/` (sitio estático en `.output/public`).

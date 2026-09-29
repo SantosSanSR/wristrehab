@@ -32,7 +32,11 @@ export function loadSettings(): ConnectionSettings {
 
 export function saveSettings(settings: ConnectionSettings) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    /* almacenamiento opcional */
+  }
 }
 
 export function loadConfig(): SessionConfig {
@@ -48,7 +52,11 @@ export function loadConfig(): SessionConfig {
 
 export function saveConfig(config: SessionConfig) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  try {
+    window.localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  } catch {
+    /* almacenamiento opcional */
+  }
 }
 
 export class ApiError extends Error {

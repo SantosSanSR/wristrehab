@@ -1,7 +1,9 @@
 import { RehabSimulator } from "./simulator";
 import { DEFAULT_CONFIG, type RehabStatus, type SessionConfig } from "./types";
 
-export const DEFAULT_BASE_URL = "http://192.168.4.1";
+import { API_BASE_URL } from "@/config";
+
+export const DEFAULT_BASE_URL = API_BASE_URL;
 const STORAGE_KEY = "rehab.connection.v1";
 const CONFIG_KEY = "rehab.config.v1";
 
@@ -30,7 +32,11 @@ export function loadSettings(): ConnectionSettings {
 
 export function saveSettings(settings: ConnectionSettings) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    /* almacenamiento opcional */
+  }
 }
 
 export function loadConfig(): SessionConfig {
@@ -46,7 +52,11 @@ export function loadConfig(): SessionConfig {
 
 export function saveConfig(config: SessionConfig) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  try {
+    window.localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  } catch {
+    /* almacenamiento opcional */
+  }
 }
 
 export class ApiError extends Error {
@@ -144,3 +154,11 @@ export const rehabApi = {
     await request(settings, `/api/${cmd}`, { method: "POST" });
   },
 };
+
+/** Funciones individuales del servicio API (equivalentes a rehabApi). */
+export const getStatus = (s: ConnectionSettings) => rehabApi.getStatus(s);
+export const postConfig = (s: ConnectionSettings, c: SessionConfig) => rehabApi.sendConfig(s, c);
+export const startTherapy = (s: ConnectionSettings) => rehabApi.command(s, "start");
+export const pauseTherapy = (s: ConnectionSettings) => rehabApi.command(s, "pause");
+export const stopTherapy = (s: ConnectionSettings) => rehabApi.command(s, "stop");
+export const goHome = (s: ConnectionSettings) => rehabApi.command(s, "home");

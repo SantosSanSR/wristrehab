@@ -46,4 +46,4 @@ El Arduino debe permitir CORS (`Access-Control-Allow-Origin: *`) y responder a l
 - `src/components/rehab/` — componentes de interfaz
 - `src/routes/` — páginas
 
-Nota: la compilación usa Vite con TanStack Start; la salida de producción se genera en `.output/` (sitio estático en `.output/public`).
+Nota: la compilación usa Vite con TanStack Start; la salida de producción se genera en `dist/`.
